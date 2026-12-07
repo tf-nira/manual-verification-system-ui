@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { DataStorageService } from '../../core/services/data-storage.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subscription } from 'rxjs';
 import { MVS_OFFICER_ROLE_OPTIONS } from '../../app.constants';
 
@@ -40,8 +39,7 @@ export class MvsAdminVerificationComponent implements OnInit {
 
   constructor(
     private dataService: DataStorageService,
-    private router: Router,
-    private snackBar: MatSnackBar
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -55,11 +53,7 @@ export class MvsAdminVerificationComponent implements OnInit {
   checkStatus(): void {
     const applicationId = this.regId.trim();
     if (!applicationId) {
-      this.snackBar.open('Please enter an Application ID', 'Close', {
-        duration: 3000,
-        horizontalPosition: 'center',
-        verticalPosition: 'top'
-      });
+      this.error = 'Please enter an Application ID';
       return;
     }
 
@@ -78,12 +72,6 @@ export class MvsAdminVerificationComponent implements OnInit {
               applicationId,
               officerName
             };
-            this.snackBar.open('Assigned MVS Officer retrieved successfully', 'Close', {
-              duration: 3000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-              panelClass: ['success-snackbar']
-            });
           } else {
             this.error = 'No assigned MVS Officer name was returned for the given Application ID';
           }
@@ -95,12 +83,6 @@ export class MvsAdminVerificationComponent implements OnInit {
         this.isLoading = false;
         this.assignedOfficerRequest = null;
         this.error = err?.error?.message || 'Failed to retrieve the assigned MVS Officer. Please check the Application ID and try again.';
-        this.snackBar.open(this.error, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-          panelClass: ['error-snackbar']
-        });
       }
     });
   }
@@ -157,12 +139,6 @@ export class MvsAdminVerificationComponent implements OnInit {
         this.officerListRequest = null;
         this.isLoadingOfficers = false;
         this.error = err?.error?.message || 'Failed to load MVS Officers. Please try again.';
-        this.snackBar.open(this.error, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-          panelClass: ['error-snackbar']
-        });
       }
     });
   }
@@ -229,7 +205,6 @@ export class MvsAdminVerificationComponent implements OnInit {
           return;
         }
 
-        this.snackBar.dismiss();
         this.reassignmentSuccess = true;
         this.reassignmentApplicationId = '';
         this.selectedOfficerName = '';
