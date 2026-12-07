@@ -90,6 +90,7 @@
               id="reassignmentApplicationId"
               name="reassignmentApplicationId"
               [(ngModel)]="reassignmentApplicationId"
+              (ngModelChange)="clearReassignmentSuccess()"
               class="search-input"
             />
           </div>
@@ -116,6 +117,7 @@
               id="newOfficer"
               name="newOfficer"
               [(ngModel)]="selectedOfficerName"
+              (ngModelChange)="clearReassignmentSuccess()"
               class="search-input officer-select"
               [disabled]="!selectedOfficerRole || isLoadingOfficers || !officerOptions.length"
             >
@@ -144,6 +146,10 @@
 
         <div *ngIf="error" class="error-message" role="alert">
           {{ error }}
+        </div>
+
+        <div *ngIf="reassignmentSuccess" class="reassignment-success" role="status" aria-live="polite">
+          Application Reassigned Successfully
         </div>
       </section>
     </main>

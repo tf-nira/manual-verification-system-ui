@@ -88,7 +88,7 @@
   align-items: center;
   gap: 11px;
   padding: 16px;
-  min-height: 112px;
+  min-height: 140px;
 }
 
 .lookup-card .btn-check,
@@ -105,7 +105,7 @@
   column-gap: 29px;
   row-gap: 44px;
   width: 100%;
-  min-height: 167px;
+  min-height: 195px;
   padding: 16px 12px 18px;
   border: 1px solid #ccc;
   border-radius: 5px;
@@ -198,12 +198,24 @@
 
 .error-message {
   margin-top: 16px;
-  padding: 10px 12px;
+  padding: 14px 16px;
   background-color: #f8d7da;
   border: 1px solid #f5c6cb;
   border-radius: 5px;
   color: #721c24;
-  font-size: 12px;
+  font-size: 14px;
+}
+
+.reassignment-success {
+  margin-top: 26px;
+  padding: 20px 16px;
+  border-radius: 6px;
+  background-color: #168500;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .result-card {
