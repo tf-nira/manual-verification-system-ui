@@ -27,12 +27,13 @@ export class MvsAdminVerificationComponent implements OnInit {
   regId: string = '';
   verificationResult: { applicationId: string; officerName: string } | null = null;
   reassignmentApplicationId: string = '';
-  selectedOfficerRole: string = MVS_OFFICER_ROLE_OPTIONS[0].value;
+  selectedOfficerRole: string = '';
   selectedOfficerId: string = '';
   readonly officerRoleOptions = MVS_OFFICER_ROLE_OPTIONS;
   officerOptions: OfficerOption[] = [];
   isLoading: boolean = false;
   isLoadingOfficers: boolean = false;
+  isReassigning: boolean = false;
   error: string = '';
   private assignedOfficerRequest: Subscription | null = null;
   private officerListRequest: Subscription | null = null;
@@ -115,9 +116,7 @@ export class MvsAdminVerificationComponent implements OnInit {
       this.clearSearch();
     }
     if (this.activeAdminPage === 'reassign' && page === 'retrieve') {
-      this.officerListRequest?.unsubscribe();
-      this.officerListRequest = null;
-      this.isLoadingOfficers = false;
+      this.clearReassignment();
     }
     this.activeAdminPage = page;
     this.error = '';
@@ -197,16 +196,13 @@ export class MvsAdminVerificationComponent implements OnInit {
   }
 
   submitReassignment(): void {
+    if (this.isReassigning) {
+      return;
+    }
     if (!this.reassignmentApplicationId.trim()) {
       this.error = 'Please enter an Application ID';
       return;
     }
-
-    if (!this.selectedOfficerRole) {
-      this.error = 'Please select an MVS Officer role';
-      return;
-    }
-
     if (!this.selectedOfficerId) {
       this.error = this.officerOptions.length
         ? 'Please select an MVS Officer'
@@ -215,8 +211,65 @@ export class MvsAdminVerificationComponent implements OnInit {
           : 'No MVS Officers are available for reassignment';
       return;
     }
+    const request = {
+      regId: this.reassignmentApplicationId.trim(),
+      officerRole: this.selectedOfficerRole,
+      officerUserId: this.selectedOfficerId
+    };
+    this.error = '';
+    this.isReassigning = true;
 
-    this.error = 'Application reassignment is not available because no reassignment service is configured';
+    this.dataService.reassignOfficer(request).subscribe({
+      next: (response: unknown) => {
+        this.isReassigning = false;
+        const responseError = this.extractApiError(response);
+        if (responseError) {
+          this.showReassignmentError(responseError);
+          return;
+        }
+
+        this.snackBar.open('Officer reassigned successfully', 'Close', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['success-snackbar']
+        });
+        this.reassignmentApplicationId = '';
+        this.selectedOfficerId = '';
+      },
+      error: (err) => {
+        this.isReassigning = false;
+        const responseError = this.extractApiError(err?.error);
+        this.showReassignmentError(responseError || 'Failed to reassign the officer. Please try again.');
+      }
+    });
+  }
+
+  private extractApiError(value: unknown): string | null {
+    const response = this.asRecord(value);
+    if (typeof response?.['message'] === 'string' && response['message'].trim()) {
+      return response['message'].trim();
+    }
+
+    const errors = response?.['errors'];
+    if (Array.isArray(errors) && errors.length > 0) {
+      const firstError = this.asRecord(errors[0]);
+      return typeof firstError?.['message'] === 'string' && firstError['message'].trim()
+        ? firstError['message'].trim()
+        : 'Officer reassignment failed';
+    }
+
+    return null;
+  }
+
+  private showReassignmentError(message: string): void {
+    this.error = message;
+    this.snackBar.open(message, 'Close', {
+      duration: 4000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top',
+      panelClass: ['error-snackbar']
+    });
   }
 
   clearReassignment(): void {
