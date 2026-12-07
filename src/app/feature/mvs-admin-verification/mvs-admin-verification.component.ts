@@ -33,6 +33,7 @@ export class MvsAdminVerificationComponent implements OnInit {
   isLoading: boolean = false;
   isLoadingOfficers: boolean = false;
   isReassigning: boolean = false;
+  reassignmentSuccess: boolean = false;
   error: string = '';
   private assignedOfficerRequest: Subscription | null = null;
   private officerListRequest: Subscription | null = null;
@@ -125,6 +126,7 @@ export class MvsAdminVerificationComponent implements OnInit {
   }
 
   onOfficerRoleChange(): void {
+    this.clearReassignmentSuccess();
     this.officerListRequest?.unsubscribe();
     this.officerListRequest = null;
     this.officerOptions = [];
@@ -215,6 +217,7 @@ export class MvsAdminVerificationComponent implements OnInit {
       officerName: this.selectedOfficerName
     };
     this.error = '';
+    this.reassignmentSuccess = false;
     this.isReassigning = true;
 
     this.dataService.reassignOfficer(request).subscribe({
@@ -226,12 +229,8 @@ export class MvsAdminVerificationComponent implements OnInit {
           return;
         }
 
-        this.snackBar.open('Officer reassigned successfully', 'Close', {
-          duration: 3000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-          panelClass: ['success-snackbar']
-        });
+        this.snackBar.dismiss();
+        this.reassignmentSuccess = true;
         this.reassignmentApplicationId = '';
         this.selectedOfficerName = '';
       },
@@ -262,12 +261,6 @@ export class MvsAdminVerificationComponent implements OnInit {
 
   private showReassignmentError(message: string): void {
     this.error = message;
-    this.snackBar.open(message, 'Close', {
-      duration: 4000,
-      horizontalPosition: 'center',
-      verticalPosition: 'top',
-      panelClass: ['error-snackbar']
-    });
   }
 
   clearReassignment(): void {
@@ -279,6 +272,11 @@ export class MvsAdminVerificationComponent implements OnInit {
     this.officerListRequest = null;
     this.isLoadingOfficers = false;
     this.error = '';
+    this.reassignmentSuccess = false;
+  }
+
+  clearReassignmentSuccess(): void {
+    this.reassignmentSuccess = false;
   }
 
   private extractOfficerName(value: unknown): string | null {
