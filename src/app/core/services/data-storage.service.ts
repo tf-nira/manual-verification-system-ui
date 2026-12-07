@@ -252,7 +252,7 @@ fetchDocuments(requestPayload: any): Observable<any> {
     });
   }
 
-  reassignOfficer(request: {regId: string; officerRole: string; officerUserId: string;}) {
+  reassignOfficer(request: {regId: string; officerRole: string; officerName: string;}) {
     const url = this.BASE_URL + this.MVS_URL +
       appConstants.APPEND_URL.applications + appConstants.APPEND_URL.reassign_officer;
     const payload = {

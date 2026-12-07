@@ -115,14 +115,14 @@
             <select
               id="newOfficer"
               name="newOfficer"
-              [(ngModel)]="selectedOfficerId"
+              [(ngModel)]="selectedOfficerName"
               class="search-input officer-select"
               [disabled]="!selectedOfficerRole || isLoadingOfficers || !officerOptions.length"
             >
               <option value="" disabled>
                 {{ isLoadingOfficers ? 'Loading officers...' : !selectedOfficerRole ? 'Select Officer name' : officerOptions.length ? 'Select Officer Name' : 'No officers available' }}
               </option>
-              <option *ngFor="let officer of officerOptions" [value]="officer.id">
+              <option *ngFor="let officer of officerOptions" [value]="officer.name">
                 {{ officer.name }}
               </option>
             </select>
@@ -135,7 +135,7 @@
             <button
               type="submit"
               class="btn-check"
-              [disabled]="!reassignmentApplicationId.trim() || !selectedOfficerRole || !selectedOfficerId || isLoadingOfficers || isReassigning"
+              [disabled]="!reassignmentApplicationId.trim() || !selectedOfficerRole || !selectedOfficerName || isLoadingOfficers || isReassigning"
             >
               {{ isReassigning ? 'Submitting...' : 'Submit' }}
             </button>
