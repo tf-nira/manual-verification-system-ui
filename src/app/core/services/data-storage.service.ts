@@ -244,6 +244,14 @@ fetchDocuments(requestPayload: any): Observable<any> {
     return this.httpClient.get(url);
   }
 
+  getMvsOfficers(roleName: string) {
+    const url = this.BASE_URL.replace(/\/+$/, '') + '/v1/authmanager/userdetails/admin';
+    return this.httpClient.get(url, {
+      params: { roleName },
+      withCredentials: true
+    });
+  }
+
   saveModifiedRow(changes: any, rowData: any): Observable<any> {
   const url =
     this.BASE_URL + this.MVS_URL +

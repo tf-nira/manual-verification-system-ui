@@ -5,6 +5,15 @@ import { Router } from '@angular/router';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { DataStorageService } from '../../core/services/data-storage.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Subscription } from 'rxjs';
+import { MVS_OFFICER_ROLE_OPTIONS } from '../../app.constants';
+
+interface OfficerOption {
+  id: string;
+  name: string;
+}
+
+type AdminPage = 'retrieve' | 'reassign';
 
 @Component({
   selector: 'app-mvs-admin-verification',
@@ -14,10 +23,19 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrls: ['./mvs-admin-verification.component.css']
 })
 export class MvsAdminVerificationComponent implements OnInit {
+  activeAdminPage: AdminPage = 'retrieve';
   regId: string = '';
-  verificationResult: any = null;
+  verificationResult: { applicationId: string; officerName: string } | null = null;
+  reassignmentApplicationId: string = '';
+  selectedOfficerRole: string = MVS_OFFICER_ROLE_OPTIONS[0].value;
+  selectedOfficerId: string = '';
+  readonly officerRoleOptions = MVS_OFFICER_ROLE_OPTIONS;
+  officerOptions: OfficerOption[] = [];
   isLoading: boolean = false;
+  isLoadingOfficers: boolean = false;
   error: string = '';
+  private assignedOfficerRequest: Subscription | null = null;
+  private officerListRequest: Subscription | null = null;
 
   constructor(
     private dataService: DataStorageService,
@@ -34,8 +52,9 @@ export class MvsAdminVerificationComponent implements OnInit {
   }
 
   checkStatus(): void {
-    if (!this.regId.trim()) {
-      this.snackBar.open('Please enter a Registration ID', 'Close', {
+    const applicationId = this.regId.trim();
+    if (!applicationId) {
+      this.snackBar.open('Please enter an Application ID', 'Close', {
         duration: 3000,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -47,29 +66,34 @@ export class MvsAdminVerificationComponent implements OnInit {
     this.error = '';
     this.verificationResult = null;
 
-    this.dataService.getAssignedOfficerDetails(this.regId).subscribe({
+    this.assignedOfficerRequest = this.dataService.getAssignedOfficerDetails(applicationId).subscribe({
       next: (response: any) => {
         this.isLoading = false;
+        this.assignedOfficerRequest = null;
         if (response && response.response) {
-          // Handle both string and object responses
-          if (typeof response.response === 'string') {
-            this.verificationResult = { status: response.response };
-          } else if (typeof response.response === 'object') {
-            this.verificationResult = response.response;
+          const officerName = this.extractOfficerName(response.response);
+          if (officerName) {
+            this.verificationResult = {
+              applicationId,
+              officerName
+            };
+            this.snackBar.open('Assigned MVS Officer retrieved successfully', 'Close', {
+              duration: 3000,
+              horizontalPosition: 'center',
+              verticalPosition: 'top',
+              panelClass: ['success-snackbar']
+            });
+          } else {
+            this.error = 'No assigned MVS Officer name was returned for the given Application ID';
           }
-          this.snackBar.open('Status retrieved successfully', 'Close', {
-            duration: 3000,
-            horizontalPosition: 'center',
-            verticalPosition: 'top',
-            panelClass: ['success-snackbar']
-          });
         } else {
-          this.error = 'No data found for the given Registration ID';
+          this.error = 'No data found for the given Application ID';
         }
       },
       error: (err) => {
         this.isLoading = false;
-        this.error = err?.error?.message || 'Failed to retrieve status. Please check the Registration ID and try again.';
+        this.assignedOfficerRequest = null;
+        this.error = err?.error?.message || 'Failed to retrieve the assigned MVS Officer. Please check the Application ID and try again.';
         this.snackBar.open(this.error, 'Close', {
           duration: 4000,
           horizontalPosition: 'center',
@@ -80,16 +104,162 @@ export class MvsAdminVerificationComponent implements OnInit {
     });
   }
 
+  showAdminPage(page: AdminPage): void {
+    if (this.activeAdminPage === page) {
+      return;
+    }
+    if (this.activeAdminPage === 'retrieve' && page === 'reassign') {
+      this.assignedOfficerRequest?.unsubscribe();
+      this.assignedOfficerRequest = null;
+      this.isLoading = false;
+      this.clearSearch();
+    }
+    if (this.activeAdminPage === 'reassign' && page === 'retrieve') {
+      this.officerListRequest?.unsubscribe();
+      this.officerListRequest = null;
+      this.isLoadingOfficers = false;
+    }
+    this.activeAdminPage = page;
+    this.error = '';
+    if (page === 'reassign' && this.selectedOfficerRole) {
+      this.loadMvsOfficers(this.selectedOfficerRole);
+    }
+  }
+
+  onOfficerRoleChange(): void {
+    this.officerListRequest?.unsubscribe();
+    this.officerListRequest = null;
+    this.officerOptions = [];
+    this.selectedOfficerId = '';
+    this.error = '';
+    this.isLoadingOfficers = false;
+
+    if (this.selectedOfficerRole) {
+      this.loadMvsOfficers(this.selectedOfficerRole);
+    }
+  }
+
+  private loadMvsOfficers(roleName: string): void {
+    this.officerListRequest?.unsubscribe();
+    this.officerOptions = [];
+    this.selectedOfficerId = '';
+    this.isLoadingOfficers = true;
+    this.officerListRequest = this.dataService.getMvsOfficers(roleName).subscribe({
+      next: (response: unknown) => {
+        this.officerListRequest = null;
+        this.isLoadingOfficers = false;
+        this.officerOptions = this.extractOfficerOptions(response);
+        if (this.officerOptions.length === 0) {
+          this.error = 'No MVS Officers were returned by the user details service';
+        }
+      },
+      error: (err) => {
+        this.officerListRequest = null;
+        this.isLoadingOfficers = false;
+        this.error = err?.error?.message || 'Failed to load MVS Officers. Please try again.';
+        this.snackBar.open(this.error, 'Close', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
+  }
+
+  private extractOfficerOptions(value: unknown): OfficerOption[] {
+    const response = this.asRecord(value);
+    const responseBody = this.asRecord(response?.['response']);
+    const users = responseBody?.['mosipUserDtoList'];
+    if (!Array.isArray(users)) {
+      return [];
+    }
+
+    return users.reduce<OfficerOption[]>((options, item) => {
+      const officer = this.asRecord(item);
+      if (!officer) {
+        return options;
+      }
+
+      const userId = officer['userId'];
+      const name = officer['name'];
+      if (typeof userId === 'string' && userId.trim() && typeof name === 'string' && name.trim()) {
+        options.push({ id: userId.trim(), name: name.trim() });
+      }
+      return options;
+    }, []);
+  }
+
+  private asRecord(value: unknown): Record<string, unknown> | null {
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? value as Record<string, unknown>
+      : null;
+  }
+
+  submitReassignment(): void {
+    if (!this.reassignmentApplicationId.trim()) {
+      this.error = 'Please enter an Application ID';
+      return;
+    }
+
+    if (!this.selectedOfficerRole) {
+      this.error = 'Please select an MVS Officer role';
+      return;
+    }
+
+    if (!this.selectedOfficerId) {
+      this.error = this.officerOptions.length
+        ? 'Please select an MVS Officer'
+        : this.isLoadingOfficers
+          ? 'Please wait while MVS Officers are loading'
+          : 'No MVS Officers are available for reassignment';
+      return;
+    }
+
+    this.error = 'Application reassignment is not available because no reassignment service is configured';
+  }
+
+  clearReassignment(): void {
+    this.reassignmentApplicationId = '';
+    this.selectedOfficerRole = '';
+    this.selectedOfficerId = '';
+    this.officerOptions = [];
+    this.officerListRequest?.unsubscribe();
+    this.officerListRequest = null;
+    this.isLoadingOfficers = false;
+    this.error = '';
+  }
+
+  private extractOfficerName(value: unknown): string | null {
+    if (typeof value === 'string') {
+      return value.trim() || null;
+    }
+
+    if (!value || typeof value !== 'object') {
+      return null;
+    }
+
+    const details = value as Record<string, unknown>;
+    const givenName = typeof details['givenName'] === 'string' ? details['givenName'].trim() : '';
+    const surname = typeof details['surname'] === 'string' ? details['surname'].trim() : '';
+    const fullName = [givenName, surname].filter(Boolean).join(' ');
+    if (fullName) {
+      return fullName;
+    }
+
+    for (const key of ['officerName', 'assignedOfficerName', 'assignedOfficerId', 'userId']) {
+      const name = details[key];
+      if (typeof name === 'string' && name.trim()) {
+        return name.trim();
+      }
+    }
+
+    return null;
+  }
+
   clearSearch(): void {
     this.regId = '';
     this.verificationResult = null;
     this.error = '';
-  }
-
-  formatKey(key: unknown): string {
-    if (typeof key === 'string') {
-      return key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
-    }
-    return String(key);
   }
 }

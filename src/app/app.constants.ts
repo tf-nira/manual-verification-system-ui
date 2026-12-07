@@ -1,3 +1,5 @@
+import { MVS_LEGAL_OFFICER, MVS_OFFICER, MVS_SUPERVISOR } from './shared/constants';
+
 export const VERSION = '1.0';
 export const fetchDocument = {
     version: "v1",
@@ -23,3 +25,9 @@ export const APPEND_URL = {
     get_config: 'get-config',
     save_modified: '/modify_demographics'
 }
+
+export const MVS_OFFICER_ROLE_OPTIONS = [
+    { value: MVS_OFFICER, label: 'MVS Officer' },
+    { value: MVS_SUPERVISOR, label: 'MVS Supervisor' },
+    { value: MVS_LEGAL_OFFICER, label: 'MVS Legal Officer' }
+] as const;

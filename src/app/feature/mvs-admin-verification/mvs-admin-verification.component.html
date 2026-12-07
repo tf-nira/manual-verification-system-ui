@@ -1,57 +1,151 @@
 <div class="admin-verification-container">
   <app-header></app-header>
 
-  <div class="verification-content">
-    <div class="verification-form">
-      <h2>Check Registration Status</h2>
-      
-      <div class="search-section">
-        <div class="form-group">
-          <label for="regId">Registration ID:</label>
-          <input
-            type="text"
-            id="regId"
-            [(ngModel)]="regId"
-            placeholder="Enter Registration ID"
-            class="search-input"
-            (keyup.enter)="checkStatus()"
-            [disabled]="isLoading"
-          />
-        </div>
+  <div class="admin-layout">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <button
+        type="button"
+        class="sidebar-item"
+        [class.active]="activeAdminPage === 'retrieve'"
+        [attr.aria-current]="activeAdminPage === 'retrieve' ? 'page' : null"
+        (click)="showAdminPage('retrieve')"
+      >
+        Retrieve Assigned Officer
+      </button>
+      <button
+        type="button"
+        class="sidebar-item"
+        [class.active]="activeAdminPage === 'reassign'"
+        [attr.aria-current]="activeAdminPage === 'reassign' ? 'page' : null"
+        (click)="showAdminPage('reassign')"
+      >
+        Application Reassignment
+      </button>
+    </aside>
 
-        <div class="button-group">
+    <main class="verification-content">
+      <section *ngIf="activeAdminPage === 'retrieve'" class="verification-workspace" aria-labelledby="page-heading">
+        <h1 id="page-heading">Provide the Application ID to retrieve the MVS Officer (assigned) details</h1>
+
+        <form class="lookup-card" (ngSubmit)="checkStatus()">
+          <div class="form-group">
+            <label for="regId">Application ID (RID)</label>
+            <input
+              type="text"
+              id="regId"
+              name="regId"
+              [(ngModel)]="regId"
+              class="search-input"
+              [disabled]="isLoading"
+            />
+          </div>
+
           <button
+            type="submit"
             class="btn-check"
-            (click)="checkStatus()"
             [disabled]="isLoading || !regId.trim()"
           >
-            {{ isLoading ? 'Checking...' : 'Check Status' }}
+            {{ isLoading ? 'Submitting...' : 'Submit' }}
           </button>
           <button
+            type="button"
             class="btn-clear"
             (click)="clearSearch()"
             [disabled]="isLoading"
           >
-            Clear
+            Clear All
           </button>
+        </form>
+
+        <div *ngIf="error" class="error-message" role="alert">
+          {{ error }}
         </div>
-      </div>
 
-      <div *ngIf="error" class="error-message">
-        <p>{{ error }}</p>
-      </div>
+        <section *ngIf="verificationResult" class="result-card" aria-label="Assigned officer details">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Application ID (RID)</th>
+                <th scope="col">MVS Officer Name</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ verificationResult.applicationId }}</td>
+                <td>{{ verificationResult.officerName }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
 
-      <div *ngIf="verificationResult" class="result-section">
-        <h3>Status Details</h3>
-        <div class="result-content">
-          <div *ngIf="verificationResult | keyvalue as items" class="result-items">
-            <div class="result-item" *ngFor="let item of items">
-              <span class="label">{{ formatKey(item.key) }}:</span>
-              <span class="value">{{ item.value }}</span>
-            </div>
+      <section *ngIf="activeAdminPage === 'reassign'" class="verification-workspace" aria-labelledby="reassignment-heading">
+        <h1 id="reassignment-heading">Provide Application ID and new MVS Officer details</h1>
+
+        <form class="reassignment-card" (ngSubmit)="submitReassignment()">
+          <div class="form-group">
+            <label for="reassignmentApplicationId">Application ID (RID)</label>
+            <input
+              type="text"
+              id="reassignmentApplicationId"
+              name="reassignmentApplicationId"
+              [(ngModel)]="reassignmentApplicationId"
+              class="search-input"
+            />
           </div>
+
+          <div class="form-group">
+            <label for="officerRole">Officer Role</label>
+            <select
+              id="officerRole"
+              name="officerRole"
+              [(ngModel)]="selectedOfficerRole"
+              (ngModelChange)="onOfficerRoleChange()"
+              class="search-input officer-select"
+            >
+              <option value="" disabled>Officer Role</option>
+              <option *ngFor="let role of officerRoleOptions" [value]="role.value">
+                {{ role.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="newOfficer">Officer Name</label>
+            <select
+              id="newOfficer"
+              name="newOfficer"
+              [(ngModel)]="selectedOfficerId"
+              class="search-input officer-select"
+              [disabled]="!selectedOfficerRole || isLoadingOfficers || !officerOptions.length"
+            >
+              <option value="" disabled>
+                {{ isLoadingOfficers ? 'Loading officers...' : !selectedOfficerRole ? 'Select role first' : officerOptions.length ? 'Select Officer' : 'No officers available' }}
+              </option>
+              <option *ngFor="let officer of officerOptions" [value]="officer.id">
+                {{ officer.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="reassignment-actions">
+            <button type="button" class="btn-clear" (click)="clearReassignment()">
+              Clear All
+            </button>
+            <button
+              type="submit"
+              class="btn-check"
+              [disabled]="!reassignmentApplicationId.trim() || !selectedOfficerRole || !selectedOfficerId || isLoadingOfficers"
+            >
+              Submit
+            </button>
+          </div>
+        </form>
+
+        <div *ngIf="error" class="error-message" role="alert">
+          {{ error }}
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 </div>
