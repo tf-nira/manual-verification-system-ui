@@ -9,7 +9,6 @@ import { Subscription } from 'rxjs';
 import { MVS_OFFICER_ROLE_OPTIONS } from '../../app.constants';
 
 interface OfficerOption {
-  id: string;
   name: string;
 }
 
@@ -28,7 +27,7 @@ export class MvsAdminVerificationComponent implements OnInit {
   verificationResult: { applicationId: string; officerName: string } | null = null;
   reassignmentApplicationId: string = '';
   selectedOfficerRole: string = '';
-  selectedOfficerId: string = '';
+  selectedOfficerName: string = '';
   readonly officerRoleOptions = MVS_OFFICER_ROLE_OPTIONS;
   officerOptions: OfficerOption[] = [];
   isLoading: boolean = false;
@@ -129,7 +128,7 @@ export class MvsAdminVerificationComponent implements OnInit {
     this.officerListRequest?.unsubscribe();
     this.officerListRequest = null;
     this.officerOptions = [];
-    this.selectedOfficerId = '';
+    this.selectedOfficerName = '';
     this.error = '';
     this.isLoadingOfficers = false;
 
@@ -141,7 +140,7 @@ export class MvsAdminVerificationComponent implements OnInit {
   private loadMvsOfficers(roleName: string): void {
     this.officerListRequest?.unsubscribe();
     this.officerOptions = [];
-    this.selectedOfficerId = '';
+    this.selectedOfficerName = '';
     this.isLoadingOfficers = true;
     this.officerListRequest = this.dataService.getMvsOfficers(roleName).subscribe({
       next: (response: unknown) => {
@@ -180,10 +179,9 @@ export class MvsAdminVerificationComponent implements OnInit {
         return options;
       }
 
-      const userId = officer['userId'];
       const name = officer['name'];
-      if (typeof userId === 'string' && userId.trim() && typeof name === 'string' && name.trim()) {
-        options.push({ id: userId.trim(), name: name.trim() });
+      if (typeof name === 'string' && name.trim()) {
+        options.push({ name: name.trim() });
       }
       return options;
     }, []);
@@ -203,7 +201,7 @@ export class MvsAdminVerificationComponent implements OnInit {
       this.error = 'Please enter an Application ID';
       return;
     }
-    if (!this.selectedOfficerId) {
+    if (!this.selectedOfficerName) {
       this.error = this.officerOptions.length
         ? 'Please select an MVS Officer'
         : this.isLoadingOfficers
@@ -214,7 +212,7 @@ export class MvsAdminVerificationComponent implements OnInit {
     const request = {
       regId: this.reassignmentApplicationId.trim(),
       officerRole: this.selectedOfficerRole,
-      officerUserId: this.selectedOfficerId
+      officerName: this.selectedOfficerName
     };
     this.error = '';
     this.isReassigning = true;
@@ -235,7 +233,7 @@ export class MvsAdminVerificationComponent implements OnInit {
           panelClass: ['success-snackbar']
         });
         this.reassignmentApplicationId = '';
-        this.selectedOfficerId = '';
+        this.selectedOfficerName = '';
       },
       error: (err) => {
         this.isReassigning = false;
@@ -275,7 +273,7 @@ export class MvsAdminVerificationComponent implements OnInit {
   clearReassignment(): void {
     this.reassignmentApplicationId = '';
     this.selectedOfficerRole = '';
-    this.selectedOfficerId = '';
+    this.selectedOfficerName = '';
     this.officerOptions = [];
     this.officerListRequest?.unsubscribe();
     this.officerListRequest = null;
