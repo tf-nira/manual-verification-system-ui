@@ -23,7 +23,8 @@ export const APPEND_URL = {
     upload_document: '/upload/documents',
     fetch_documents:'fetch/document',
     get_config: 'get-config',
-    save_modified: '/modify_demographics'
+    save_modified: '/modify_demographics',
+    reassign_officer: 'reassign-officer'
 }
 
 export const MVS_OFFICER_ROLE_OPTIONS = [
