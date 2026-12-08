@@ -5,13 +5,13 @@ import { Router } from '@angular/router';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { DataStorageService } from '../../core/services/data-storage.service';
 import { Subscription } from 'rxjs';
-import { MVS_OFFICER_ROLE_OPTIONS } from '../../app.constants';
+import { MVS_ADMIN_PAGE, MVS_OFFICER_ROLE_OPTIONS } from '../../app.constants';
 
 interface OfficerOption {
   name: string;
 }
 
-type AdminPage = 'retrieve' | 'reassign';
+type AdminPage = typeof MVS_ADMIN_PAGE[keyof typeof MVS_ADMIN_PAGE];
 
 @Component({
   selector: 'app-mvs-admin-verification',
@@ -21,7 +21,8 @@ type AdminPage = 'retrieve' | 'reassign';
   styleUrls: ['./mvs-admin-verification.component.css']
 })
 export class MvsAdminVerificationComponent implements OnInit {
-  activeAdminPage: AdminPage = 'retrieve';
+  readonly adminPage = MVS_ADMIN_PAGE;
+  activeAdminPage: AdminPage = MVS_ADMIN_PAGE.RETRIEVE;
   regId: string = '';
   verificationResult: { applicationId: string; officerName: string } | null = null;
   reassignmentApplicationId: string = '';
@@ -89,18 +90,18 @@ export class MvsAdminVerificationComponent implements OnInit {
     if (this.activeAdminPage === page) {
       return;
     }
-    if (this.activeAdminPage === 'retrieve' && page === 'reassign') {
+    if (this.activeAdminPage === MVS_ADMIN_PAGE.RETRIEVE && page === MVS_ADMIN_PAGE.REASSIGN) {
       this.assignedOfficerRequest?.unsubscribe();
       this.assignedOfficerRequest = null;
       this.isLoading = false;
       this.clearSearch();
     }
-    if (this.activeAdminPage === 'reassign' && page === 'retrieve') {
+    if (this.activeAdminPage === MVS_ADMIN_PAGE.REASSIGN && page === MVS_ADMIN_PAGE.RETRIEVE) {
       this.clearReassignment();
     }
     this.activeAdminPage = page;
     this.error = '';
-    if (page === 'reassign' && this.selectedOfficerRole) {
+    if (page === MVS_ADMIN_PAGE.REASSIGN && this.selectedOfficerRole) {
       this.loadMvsOfficers(this.selectedOfficerRole);
     }
   }
