@@ -94,6 +94,11 @@ export class LoginComponent implements OnInit {
         // config.response.officerList (MVS_ADMIN only) is available here for the reassignment dropdown
         // Create active session only once config is loaded, so a failed login leaves no usable session
         sessionStorage.setItem('sessionActive', 'true');
+        if (config.response.officerList) {
+          localStorage.setItem('officerList', JSON.stringify(config.response.officerList));
+        } else {
+          localStorage.removeItem('officerList');
+        }
         if (role === 'MVS_ADMIN') {
           this.router.navigate(['/mvs-admin-verification'], {
             state: { role }
