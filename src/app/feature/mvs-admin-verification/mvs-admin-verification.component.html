@@ -6,25 +6,25 @@
       <button
         type="button"
         class="sidebar-item"
-        [class.active]="activeAdminPage === 'retrieve'"
-        [attr.aria-current]="activeAdminPage === 'retrieve' ? 'page' : null"
-        (click)="showAdminPage('retrieve')"
+        [class.active]="activeAdminPage === adminPage.RETRIEVE"
+        [attr.aria-current]="activeAdminPage === adminPage.RETRIEVE ? 'page' : null"
+        (click)="showAdminPage(adminPage.RETRIEVE)"
       >
         Retrieve Assigned Officer
       </button>
       <button
         type="button"
         class="sidebar-item"
-        [class.active]="activeAdminPage === 'reassign'"
-        [attr.aria-current]="activeAdminPage === 'reassign' ? 'page' : null"
-        (click)="showAdminPage('reassign')"
+        [class.active]="activeAdminPage === adminPage.REASSIGN"
+        [attr.aria-current]="activeAdminPage === adminPage.REASSIGN ? 'page' : null"
+        (click)="showAdminPage(adminPage.REASSIGN)"
       >
         Application Reassignment
       </button>
     </aside>
 
     <main class="verification-content">
-      <section *ngIf="activeAdminPage === 'retrieve'" class="verification-workspace" aria-labelledby="page-heading">
+      <section *ngIf="activeAdminPage === adminPage.RETRIEVE" class="verification-workspace" aria-labelledby="page-heading">
         <h1 id="page-heading">Provide the Application ID to retrieve the MVS Officer (assigned) details</h1>
 
         <form class="lookup-card" (ngSubmit)="checkStatus()">
@@ -79,7 +79,7 @@
         </section>
       </section>
 
-      <section *ngIf="activeAdminPage === 'reassign'" class="verification-workspace" aria-labelledby="reassignment-heading">
+      <section *ngIf="activeAdminPage === adminPage.REASSIGN" class="verification-workspace" aria-labelledby="reassignment-heading">
         <h1 id="reassignment-heading">Provide Application ID and new MVS Officer details</h1>
 
         <form class="reassignment-card" (ngSubmit)="submitReassignment()">
