@@ -1,6 +1,11 @@
 import { MVS_LEGAL_OFFICER, MVS_OFFICER, MVS_SUPERVISOR } from './shared/constants';
 
 export const VERSION = '1.0';
+export const MVS_ADMIN_PAGE = {
+    RETRIEVE: 'retrieve',
+    REASSIGN: 'reassign'
+} as const;
+
 export const fetchDocument = {
     version: "v1",
     id: "mosip.registration.packet.reader",
