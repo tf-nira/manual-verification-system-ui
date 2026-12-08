@@ -30,12 +30,10 @@ export class MvsAdminVerificationComponent implements OnInit {
   readonly officerRoleOptions = MVS_OFFICER_ROLE_OPTIONS;
   officerOptions: OfficerOption[] = [];
   isLoading: boolean = false;
-  isLoadingOfficers: boolean = false;
   isReassigning: boolean = false;
   reassignmentSuccess: boolean = false;
   error: string = '';
   private assignedOfficerRequest: Subscription | null = null;
-  private officerListRequest: Subscription | null = null;
 
   constructor(
     private dataService: DataStorageService,
@@ -109,12 +107,9 @@ export class MvsAdminVerificationComponent implements OnInit {
 
   onOfficerRoleChange(): void {
     this.clearReassignmentSuccess();
-    this.officerListRequest?.unsubscribe();
-    this.officerListRequest = null;
     this.officerOptions = [];
     this.selectedOfficerName = '';
     this.error = '';
-    this.isLoadingOfficers = false;
 
     if (this.selectedOfficerRole) {
       this.loadMvsOfficers(this.selectedOfficerRole);
@@ -122,47 +117,37 @@ export class MvsAdminVerificationComponent implements OnInit {
   }
 
   private loadMvsOfficers(roleName: string): void {
-    this.officerListRequest?.unsubscribe();
     this.officerOptions = [];
     this.selectedOfficerName = '';
-    this.isLoadingOfficers = true;
-    this.officerListRequest = this.dataService.getMvsOfficers(roleName).subscribe({
-      next: (response: unknown) => {
-        this.officerListRequest = null;
-        this.isLoadingOfficers = false;
-        this.officerOptions = this.extractOfficerOptions(response);
-        if (this.officerOptions.length === 0) {
-          this.error = 'No MVS Officers were returned by the user details service';
-        }
-      },
-      error: (err) => {
-        this.officerListRequest = null;
-        this.isLoadingOfficers = false;
-        this.error = err?.error?.message || 'Failed to load MVS Officers. Please try again.';
-      }
-    });
-  }
-
-  private extractOfficerOptions(value: unknown): OfficerOption[] {
-    const response = this.asRecord(value);
-    const responseBody = this.asRecord(response?.['response']);
-    const users = responseBody?.['mosipUserDtoList'];
-    if (!Array.isArray(users)) {
-      return [];
+    const storedOfficerList = localStorage.getItem('officerList');
+    if (!storedOfficerList) {
+      this.error = 'MVS officer list is not available. Please sign in again.';
+      return;
     }
-
-    return users.reduce<OfficerOption[]>((options, item) => {
+    let officerList: unknown;
+    try {
+      officerList = JSON.parse(storedOfficerList);
+    } catch {
+      this.error = 'Unable to read the MVS officer list. Please sign in again.';
+      return;
+    }
+    const roleOfficers = this.asRecord(officerList)?.[roleName];
+    if (!Array.isArray(roleOfficers)) {
+      this.error = `No MVS Officers are configured for ${roleName}`;
+      return;
+    }
+    this.officerOptions = roleOfficers.reduce<OfficerOption[]>((options, item) => {
       const officer = this.asRecord(item);
-      if (!officer) {
-        return options;
-      }
-
-      const name = officer['name'];
+      const name = officer?.['userName'];
       if (typeof name === 'string' && name.trim()) {
         options.push({ name: name.trim() });
       }
       return options;
     }, []);
+
+    if (this.officerOptions.length === 0) {
+      this.error = `No MVS Officers are configured for ${roleName}`;
+    }
   }
 
   private asRecord(value: unknown): Record<string, unknown> | null {
@@ -182,9 +167,7 @@ export class MvsAdminVerificationComponent implements OnInit {
     if (!this.selectedOfficerName) {
       this.error = this.officerOptions.length
         ? 'Please select an MVS Officer'
-        : this.isLoadingOfficers
-          ? 'Please wait while MVS Officers are loading'
-          : 'No MVS Officers are available for reassignment';
+        : 'No MVS Officers are available for reassignment';
       return;
     }
     const request = {
@@ -243,9 +226,6 @@ export class MvsAdminVerificationComponent implements OnInit {
     this.selectedOfficerRole = '';
     this.selectedOfficerName = '';
     this.officerOptions = [];
-    this.officerListRequest?.unsubscribe();
-    this.officerListRequest = null;
-    this.isLoadingOfficers = false;
     this.error = '';
     this.reassignmentSuccess = false;
   }
