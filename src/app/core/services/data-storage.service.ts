@@ -253,6 +253,21 @@ export class DataStorageService {
     return this.httpClient.get(url);
   }
 
+  reassignOfficer(request: {regId: string; officerRole: string; officerName: string;}) {
+    const url = this.BASE_URL + this.MVS_URL +
+      appConstants.APPEND_URL.applications + appConstants.APPEND_URL.reassign_officer;
+    const payload = {
+      id: 'tf.nira.app.reassign.officer',
+      version: '0.1',
+      requesttime: new Date().toISOString(),
+      metadata: {},
+      request: request
+    };
+    return this.httpClient.post(url, payload, {
+      withCredentials: true
+    });
+  }
+
   saveModifiedRow(changes: any, rowData: any): Observable<any> {
   const url =
     this.BASE_URL + this.MVS_URL +
