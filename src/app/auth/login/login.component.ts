@@ -16,6 +16,7 @@ import {
 import { AppConfigService } from '../../app-config.service';
 import { ConfigService } from '../../core/services/config.service';
 import { API_CONST_SUCCESS } from '../../shared/constants';
+import { map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-login',
@@ -50,8 +51,8 @@ export class LoginComponent implements OnInit {
   onSubmit() {
   console.log('login submitted for user:', this.username);
 
-  this.dataService.userLogin(this.username, this.password).subscribe(
-    (response: any) => {
+  this.dataService.userLogin(this.username, this.password).pipe(
+    switchMap((response: any) => {
       // Check if login was successful
       if (
         response &&
@@ -79,7 +80,19 @@ export class LoginComponent implements OnInit {
         localStorage.setItem('name', name || '');
         localStorage.setItem('role', role || '');
 
-        // Create active session
+        // Proceed to config API call
+        return this.dataService.getConfig().pipe(
+          map((config: any) => ({ config, role }))
+        );
+      }
+      // If login fails, throw error to trigger the error handler
+      throw new Error('Login failed');
+    })
+  ).subscribe({
+    next: ({ config, role }) => {
+      if (config && config.response) {
+        // config.response.officerList (MVS_ADMIN only) is available here for the reassignment dropdown
+        // Create active session only once config is loaded, so a failed login leaves no usable session
         sessionStorage.setItem('sessionActive', 'true');
         if (role === 'MVS_ADMIN') {
           this.router.navigate(['/mvs-admin-verification'], {
@@ -94,11 +107,11 @@ export class LoginComponent implements OnInit {
         this.showErrorMessage = true;
       }
     },
-    (error) => {
-      console.error('Login error:', error);
+    error: (err) => {
+      console.error('Login or config error:', err);
       this.showErrorMessage = true;
     }
-  );
+  });
 }
 
   decodeJwt(token: string): any {
