@@ -1,66 +1,142 @@
 .admin-verification-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  background-color: #f5f5f5;
+  min-height: 100vh;
+  background-color: #f1f1f1;
+}
+
+.admin-layout {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  min-height: 100vh;
+  padding-top: 66px;
+}
+
+.admin-sidebar {
+  flex: 0 0 250px;
+  min-height: calc(100vh - 66px);
+  padding: 35px 5px;
+  box-sizing: border-box;
+  background-color: #fff;
+  border-right: 1px solid #e6e6e6;
+}
+
+.sidebar-item {
+  display: block;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: transparent;
+  color: #333;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sidebar-item.active {
+  margin-bottom: 2px;
+  color: #fff;
+  background-color: #777;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-item:focus-visible {
+  outline: 2px solid #444;
+  outline-offset: 2px;
 }
 
 .verification-content {
   flex: 1;
-  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 40px;
+  min-width: 0;
+  padding: 32px 40px 48px;
 }
 
-.verification-form {
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  padding: 30px;
-  max-width: 600px;
+.verification-workspace {
   width: 100%;
+  max-width: 700px;
 }
 
-.verification-form h2 {
-  margin-top: 0;
-  margin-bottom: 25px;
-  color: #333;
-  font-size: 24px;
+.verification-workspace h1 {
+  margin: 0 0 10px;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.4;
   font-weight: 600;
 }
 
-.search-section {
-  margin-bottom: 25px;
+.lookup-card,
+.result-card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #fafafa;
 }
 
-.form-group {
-  margin-bottom: 15px;
+.lookup-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 121px 97px;
+  align-items: center;
+  gap: 11px;
+  padding: 16px;
+  min-height: 140px;
+}
+
+.lookup-card .btn-check,
+.lookup-card .btn-clear {
+  margin-top: 18px;
+}
+
+.reassignment-card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  justify-content: start;
+  align-content: space-between;
+  column-gap: 29px;
+  row-gap: 44px;
+  width: 100%;
+  min-height: 195px;
+  padding: 16px 12px 18px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #fafafa;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 8px;
-  color: #333;
+  margin: 0 0 6px 2px;
+  color: #444;
+  font-size: 10px;
   font-weight: 500;
-  font-size: 14px;
 }
 
 .search-input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 14px;
   box-sizing: border-box;
-  transition: border-color 0.3s;
+  width: 100%;
+  height: 32px;
+  padding: 6px 9px;
+  border: 1px solid #d5d5d5;
+  border-radius: 5px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  font-size: 12px;
 }
 
 .search-input:focus {
-  outline: none;
-  border-color: #4CAF50;
-  box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+  outline: 2px solid rgba(75, 75, 75, 0.25);
+  outline-offset: 1px;
+  border-color: #777;
 }
 
 .search-input:disabled {
@@ -68,48 +144,36 @@
   cursor: not-allowed;
 }
 
-.button-group {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
+.officer-select {
+  appearance: auto;
+  cursor: pointer;
 }
 
 .btn-check,
 .btn-clear {
-  flex: 1;
-  padding: 12px 20px;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 600;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #888;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s;
 }
 
 .btn-check {
-  background-color: #4CAF50;
-  color: white;
-}
-
-.btn-check:hover:not(:disabled) {
-  background-color: #45a049;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  color: #fff;
+  background-color: #444;
+  border-color: #444;
 }
 
 .btn-check:disabled {
-  background-color: #cccccc;
+  background-color: #888;
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .btn-clear {
-  background-color: #f1f1f1;
   color: #333;
-  border: 1px solid #ddd;
-}
-
-.btn-clear:hover:not(:disabled) {
-  background-color: #e1e1e1;
+  background-color: #fafafa;
 }
 
 .btn-clear:disabled {
@@ -117,70 +181,153 @@
   cursor: not-allowed;
 }
 
+.reassignment-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.reassignment-actions .btn-clear {
+  width: 97px;
+}
+
+.reassignment-actions .btn-check {
+  width: 121px;
+}
+
 .error-message {
-  padding: 15px;
+  margin-top: 16px;
+  padding: 14px 16px;
   background-color: #f8d7da;
   border: 1px solid #f5c6cb;
-  border-radius: 4px;
+  border-radius: 5px;
   color: #721c24;
-  margin-bottom: 20px;
+  font-size: 14px;
 }
 
-.error-message p {
-  margin: 0;
-}
-
-.result-section {
-  margin-top: 25px;
-}
-
-.result-section h3 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #333;
-  font-size: 18px;
+.reassignment-success {
+  margin-top: 26px;
+  padding: 20px 16px;
+  border-radius: 6px;
+  background-color: #168500;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 16px;
   font-weight: 600;
+  text-align: center;
 }
 
-.result-content {
-  background-color: #f9f9f9;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 15px;
+.result-card {
+  margin-top: 35px;
+  min-height: 112px;
 }
 
-.result-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.result-item:last-child {
-  border-bottom: none;
-}
-
-.result-item .label {
-  font-weight: 600;
-  color: #555;
-  min-width: 150px;
-}
-
-.result-item .value {
+.result-card table {
+  width: 94%;
+  border-collapse: collapse;
+  table-layout: fixed;
   color: #333;
-  word-break: break-word;
-  flex: 1;
-  text-align: right;
-  padding-left: 10px;
+  font-size: 10px;
 }
 
-@media (max-width: 600px) {
-  .verification-form {
-    padding: 20px;
+.result-card th,
+.result-card td {
+  width: 50%;
+  padding: 8px 6px;
+  border: 1px solid #777;
+  text-align: center;
+}
+
+.result-card th {
+  color: #fff;
+  background-color: #777;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .admin-layout {
+    flex-direction: column;
+    padding-top: 66px;
   }
 
-  .button-group {
-    flex-direction: column;
+  .admin-sidebar {
+    display: flex;
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid #e6e6e6;
+  }
+
+  .sidebar-item {
+    flex: 1;
+    padding: 10px 6px;
+    border-bottom: 0;
+    font-size: 11px;
+  }
+
+  .sidebar-item.active {
+    margin: 0;
+  }
+
+  .verification-content {
+    align-items: flex-start;
+    padding: 28px 20px 40px;
+  }
+
+  .verification-workspace {
+    max-width: none;
+  }
+
+  .lookup-card {
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 0.4fr);
+  }
+
+  .reassignment-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 36px;
+  }
+
+  .form-group {
+    grid-column: 1 / -1;
+  }
+
+  .btn-check,
+  .btn-clear {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .verification-workspace h1 {
+    font-size: 13px;
+  }
+
+  .lookup-card {
+    grid-template-columns: 1fr;
+  }
+
+  .reassignment-card {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  .reassignment-actions {
+    grid-column: auto;
+    justify-content: stretch;
+    gap: 10px;
+  }
+
+  .reassignment-actions .btn-clear,
+  .reassignment-actions .btn-check {
+    flex: 1;
+    width: auto;
+  }
+
+  .form-group {
+    grid-column: auto;
   }
 
   .btn-check,
@@ -188,16 +335,12 @@
     width: 100%;
   }
 
-  .result-item {
-    flex-direction: column;
+  .result-card {
+    overflow-x: auto;
   }
 
-  .result-item .label {
-    margin-bottom: 5px;
-  }
-
-  .result-item .value {
-    text-align: left;
-    padding-left: 0;
+  .result-card table {
+    width: 100%;
+    min-width: 280px;
   }
 }

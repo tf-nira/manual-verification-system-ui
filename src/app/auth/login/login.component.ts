@@ -91,6 +91,11 @@ export class LoginComponent implements OnInit {
       if (config && config.response ) {
         localStorage.setItem('ageGroupRanges', JSON.stringify(config.response.ageGroupRanges));
         localStorage.setItem("districtMasterData", JSON.stringify(config.response.districtList));
+        if (config.response.officerList) {
+          localStorage.setItem('officerList', JSON.stringify(config.response.officerList));
+        } else {
+          localStorage.removeItem('officerList');
+        }
         // Route based on user role
         if (role === 'MVS_ADMIN') {
           this.router.navigate(['/mvs-admin-verification'], {
