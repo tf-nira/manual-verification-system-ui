@@ -1,4 +1,11 @@
+import { MVS_LEGAL_OFFICER, MVS_OFFICER, MVS_SUPERVISOR } from './shared/constants';
+
 export const VERSION = '1.0';
+export const MVS_ADMIN_PAGE = {
+    RETRIEVE: 'retrieve',
+    REASSIGN: 'reassign'
+} as const;
+
 export const fetchDocument = {
     version: "v1",
     id: "mosip.registration.packet.reader",
@@ -21,5 +28,12 @@ export const APPEND_URL = {
     upload_document: '/upload/documents',
     fetch_documents:'fetch/document',
     get_config: 'get-config',
-    save_modified: '/modify_demographics'
+    save_modified: '/modify_demographics',
+    reassign_officer: 'reassign-officer'
 }
+
+export const MVS_OFFICER_ROLE_OPTIONS = [
+    { value: MVS_OFFICER, label: 'MVS Officer' },
+    { value: MVS_SUPERVISOR, label: 'MVS Supervisor' },
+    { value: MVS_LEGAL_OFFICER, label: 'MVS Legal Officer' }
+] as const;

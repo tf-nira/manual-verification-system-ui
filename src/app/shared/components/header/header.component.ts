@@ -74,7 +74,7 @@ export class HeaderComponent {
   getPageTitle(): string {
     const role = localStorage.getItem('role') || '';
     if (role === 'MVS_ADMIN') {
-      return 'Admin Login';
+      return 'MVS - Admin Portal';
     }
     
     if (this.view === 'List') {
